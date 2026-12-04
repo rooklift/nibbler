@@ -1,8 +1,8 @@
 import json, os, shutil, zipfile
 
 zips = {
-	"windows": "scripts/electron_zipped/electron-v9.4.4-win32-x64.zip",
-	"linux": "scripts/electron_zipped/electron-v9.4.4-linux-x64.zip",
+	"windows": "scripts/electron_zipped/electron-v45.6.1-win32-x64.zip",
+	"linux": "scripts/electron_zipped/electron-v45.6.1-linux-x64.zip",
 }
 
 # To build Nibbler: (for info see https://electronjs.org/docs/tutorial/application-distribution)
@@ -47,3 +47,7 @@ for key, value in zips.items():
 		os.rename(os.path.join(build_dir, "electron.exe"), os.path.join(build_dir, "nibbler.exe"))
 	if os.path.exists(os.path.join(build_dir, "electron")):
 		os.rename(os.path.join(build_dir, "electron"), os.path.join(build_dir, "nibbler"))
+
+	# rename the Windows Error Reporting helper too: Electron looks for it as <executable name>_wer.dll
+	if os.path.exists(os.path.join(build_dir, "electron_wer.dll")):
+		os.rename(os.path.join(build_dir, "electron_wer.dll"), os.path.join(build_dir, "nibbler_wer.dll"))
