@@ -1645,6 +1645,19 @@ let hub_props = {
 	// ---------------------------------------------------------------------------------------------------------------------
 	// Loading PGN...
 
+	cancel_pgn_loading: function() {
+
+		// A PGN loader works in the background, and when it finishes, its game replaces whatever is
+		// on the board. So this must be called whenever the user replaces the game by other means,
+		// or an old loader could turn up later and replace the thing the user actually wanted.
+
+		for (let loader of this.loaders) {
+			if (loader.type === "pgn") {
+				loader.shutdown();
+			}
+		}
+	},
+
 	open: function(filename) {
 
 		if (filename === __dirname || filename === ".") {		// Can happen when extra args are passed to main process. Silently return.
@@ -1658,11 +1671,7 @@ let hub_props = {
 			return;
 		}
 
-		for (let loader of this.loaders) {
-			if (loader.type === "pgn") {
-				loader.shutdown();
-			}
-		}
+		this.cancel_pgn_loading();
 
 		console.log(`Loading PGN: ${filename}`);
 
@@ -1827,11 +1836,7 @@ let hub_props = {
 		let buf = Buffer.from(s);
 		console.log(`Loading PGN from string...`);
 
-		for (let loader of this.loaders) {
-			if (loader.type === "pgn") {
-				loader.shutdown();
-			}
-		}
+		this.cancel_pgn_loading();
 
 		let loader = NewFastPGNLoader(buf, (err, pgndata) => {
 			if (!err) {
@@ -1866,6 +1871,8 @@ let hub_props = {
 			alert(err);
 			return;
 		}
+
+		this.cancel_pgn_loading();
 
 		this.tree.replace_tree(NewRoot(board));
 		this.position_changed(true, true);
@@ -2109,6 +2116,7 @@ let hub_props = {
 		n = EventPathN(event, "pgn_chooser_");
 		if (typeof n === "number") {
 			if (this.pgndata && n >= 0 && n < this.pgndata.count()) {
+				this.cancel_pgn_loading();
 				this.load_pgn_object(this.pgndata.getrecord(n));
 			}
 			return;
