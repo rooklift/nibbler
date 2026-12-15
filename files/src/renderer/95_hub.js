@@ -473,6 +473,13 @@ let hub_props = {
 
 	draw: function() {
 
+		// Until the first piece set has finished loading, there are no sprites to draw with. The main
+		// loop doesn't start before then, but other things can call us, e.g. a menu click at startup.
+
+		if (!images.fully_loaded()) {
+			return;
+		}
+
 		// We do the :hover reaction first. This way, we are detecting hover based on the previous cycle's state.
 		// This should prevent the sort of flicker that can occur if we try to detect hover based on changes we
 		// just made (i.e. if we drew then detected hover instantly).
