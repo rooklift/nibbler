@@ -2324,14 +2324,18 @@ let hub_props = {
 				alert(messages.invalid_pieces_directory);
 				return;
 			}
-			images.load_from(directory);
 		} else {
 			directory = null;
-			images.load_from(path.join(__dirname, "pieces"));
 		}
-		this.friendly_draws = New2DArray(8, 8, null);
-		this.enemy_draws = New2DArray(8, 8, null);
-		config["override_piece_directory"] = directory;
+		images.load_from(directory || path.join(__dirname, "pieces"), (success) => {
+			if (!success) {										// We still have the old pieces.
+				alert(messages.pieces_failed_to_load);
+				return;
+			}
+			this.friendly_draws = New2DArray(8, 8, null);
+			this.enemy_draws = New2DArray(8, 8, null);
+			config["override_piece_directory"] = directory;
+		});
 	},
 
 	change_background: function(file, config_save = true) {
