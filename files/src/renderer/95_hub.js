@@ -473,6 +473,13 @@ let hub_props = {
 
 	draw: function() {
 
+		// Until the first piece set has finished loading, there are no sprites to draw with. The main
+		// loop doesn't start before then, but other things can call us, e.g. a menu click at startup.
+
+		if (!images.fully_loaded()) {
+			return;
+		}
+
 		// We do the :hover reaction first. This way, we are detecting hover based on the previous cycle's state.
 		// This should prevent the sort of flicker that can occur if we try to detect hover based on changes we
 		// just made (i.e. if we drew then detected hover instantly).
@@ -2324,14 +2331,18 @@ let hub_props = {
 				alert(messages.invalid_pieces_directory);
 				return;
 			}
-			images.load_from(directory);
 		} else {
 			directory = null;
-			images.load_from(path.join(__dirname, "pieces"));
 		}
-		this.friendly_draws = New2DArray(8, 8, null);
-		this.enemy_draws = New2DArray(8, 8, null);
-		config["override_piece_directory"] = directory;
+		images.load_from(directory || path.join(__dirname, "pieces"), (success) => {
+			if (!success) {										// We still have the old pieces.
+				alert(messages.pieces_failed_to_load);
+				return;
+			}
+			this.friendly_draws = New2DArray(8, 8, null);
+			this.enemy_draws = New2DArray(8, 8, null);
+			config["override_piece_directory"] = directory;
+		});
 	},
 
 	change_background: function(file, config_save = true) {

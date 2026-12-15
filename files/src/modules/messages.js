@@ -87,6 +87,8 @@ crashed.`;
 
 exports.invalid_pieces_directory = `Did not find all pieces required!`;
 
+exports.pieces_failed_to_load = `Some of the pieces in that folder could not be loaded.`;
+
 
 exports.about_custom_pieces = `To use a custom piece set, select a folder \
 containing SVG or PNG files with names such as "Q.png" (or "Q.svg") for white \

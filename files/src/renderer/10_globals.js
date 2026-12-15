@@ -84,7 +84,11 @@ let alert = (msg) => {
 // Get the images loading...........................................
 
 if (images.validate_folder(config.override_piece_directory)) {
-	images.load_from(config.override_piece_directory);
+	images.load_from(config.override_piece_directory, (success) => {
+		if (!success) {											// Some image in the folder is unusable.
+			images.load_from(path.join(__dirname, "pieces"));
+		}
+	});
 } else {
 	images.load_from(path.join(__dirname, "pieces"));
 }
